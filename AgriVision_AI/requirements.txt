@@ -2,6 +2,8 @@
 fastapi
 uvicorn[standard]
 python-multipart
-opencv-python
+tensorflow==2.21.0
+opencv-python-headless
 numpy
 Pillow
+
