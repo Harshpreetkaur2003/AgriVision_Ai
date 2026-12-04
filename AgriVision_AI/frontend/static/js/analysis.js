@@ -18,7 +18,10 @@ const ALLOWED_TYPES = [
     "image/webp"
 ];
 
-// Escape text before inserting API values into HTML.
+// --------------------------------------------------
+// SAFE HTML
+// --------------------------------------------------
+
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => {
         const entities = {
@@ -33,18 +36,57 @@ function escapeHTML(value) {
     });
 }
 
-// Open image picker.
+// --------------------------------------------------
+// FORMAT HELPERS
+// --------------------------------------------------
+
+function formatConfidence(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "N/A";
+    }
+
+    return `${number.toFixed(2)}%`;
+}
+
+function formatLabel(value) {
+    return String(value ?? "")
+        .replace(/_/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function renderList(items, emptyMessage) {
+    if (!Array.isArray(items) || items.length === 0) {
+        return `<p class="recovery-empty">${escapeHTML(emptyMessage)}</p>`;
+    }
+
+    return `
+        <ul class="recovery-list">
+            ${items.map(item => `
+                <li>${escapeHTML(item)}</li>
+            `).join("")}
+        </ul>
+    `;
+}
+
+// --------------------------------------------------
+// IMAGE PICKER
+// --------------------------------------------------
+
 chooseImageBtn.addEventListener("click", () => {
     imageInput.click();
 });
 
-// Display uploaded image preview.
+// --------------------------------------------------
+// IMAGE PREVIEW
+// --------------------------------------------------
+
 imageInput.addEventListener("change", () => {
     const file = imageInput.files[0];
 
-    if (!file) {
-        return;
-    }
+    if (!file) return;
 
     if (!ALLOWED_TYPES.includes(file.type)) {
         alert("Please select a JPG, PNG or WEBP image.");
@@ -77,18 +119,286 @@ imageInput.addEventListener("change", () => {
     result.innerHTML = "";
 });
 
-// Format confidence value.
-function formatConfidence(value) {
-    const number = Number(value);
+// --------------------------------------------------
+// RECOVERY PRIORITY
+// --------------------------------------------------
 
-    if (!Number.isFinite(number)) {
-        return "N/A";
+function getPriorityStyle(priority) {
+    const value = String(priority || "Moderate").toLowerCase();
+
+    if (value.includes("urgent") || value.includes("high")) {
+        return {
+            label: "Urgent attention",
+            background: "#fff0ed",
+            color: "#bd4938",
+            border: "#f3c9c1"
+        };
     }
 
-    return `${number.toFixed(2)}%`;
+    if (value.includes("low")) {
+        return {
+            label: "Low priority",
+            background: "#edf8f0",
+            color: "#267447",
+            border: "#cce8d3"
+        };
+    }
+
+    return {
+        label: "Moderate attention",
+        background: "#fff7e9",
+        color: "#a36b17",
+        border: "#f0dfb9"
+    };
 }
 
-// Display prediction results.
+// --------------------------------------------------
+// RECOVERY ADVISOR
+// --------------------------------------------------
+
+function renderRecoveryAdvisor(advice) {
+
+    if (!advice || advice.available !== true) {
+        return `
+            <section class="recovery-panel">
+                <div class="recovery-heading">
+                    <span class="recovery-eyebrow">PLANT CARE INTELLIGENCE</span>
+                    <h2>Recovery Advisor</h2>
+                </div>
+
+                <p class="recovery-empty">
+                    Recovery recommendations are currently unavailable.
+                    Please consult a local agricultural expert.
+                </p>
+            </section>
+        `;
+    }
+
+    const priority = getPriorityStyle(advice.priority);
+
+    return `
+        <section class="recovery-panel">
+
+            <div class="recovery-top">
+                <div>
+                    <span class="recovery-eyebrow">
+                        PLANT CARE INTELLIGENCE
+                    </span>
+
+                    <h2>Recovery Advisor</h2>
+
+                    <p>Disease-specific guidance for your plant.</p>
+                </div>
+
+                <span
+                    class="priority-badge"
+                    style="
+                        background:${priority.background};
+                        color:${priority.color};
+                        border:1px solid ${priority.border};
+                    "
+                >
+                    ${escapeHTML(priority.label)}
+                </span>
+            </div>
+
+            <div class="recovery-summary">
+                <span class="recovery-section-label">
+                    DISEASE OVERVIEW
+                </span>
+
+                <p>${escapeHTML(advice.summary || "Review the plant-care guidance below.")}</p>
+            </div>
+
+            <div class="recovery-grid">
+
+                <article class="recovery-card immediate-card">
+                    <span class="recovery-card-icon">✦</span>
+                    <h3>Immediate Actions</h3>
+                    ${renderList(advice.immediate_actions, "No immediate actions available.")}
+                </article>
+
+                <article class="recovery-card">
+                    <span class="recovery-card-icon">⌕</span>
+                    <h3>Symptoms</h3>
+                    ${renderList(advice.symptoms, "No symptom information available.")}
+                </article>
+
+                <article class="recovery-card">
+                    <span class="recovery-card-icon">◎</span>
+                    <h3>Possible Causes</h3>
+                    ${renderList(advice.possible_causes, "No cause information available.")}
+                </article>
+
+                <article class="recovery-card prevention-card">
+                    <span class="recovery-card-icon">✧</span>
+                    <h3>Prevention Strategy</h3>
+                    ${renderList(advice.prevention, "No prevention information available.")}
+                </article>
+
+            </div>
+
+            ${
+                advice.expert_note
+                    ? `
+                        <div class="expert-note">
+                            <strong>Expert Note</strong>
+                            <p>${escapeHTML(advice.expert_note)}</p>
+                        </div>
+                    `
+                    : ""
+            }
+
+            ${
+                advice.disclaimer
+                    ? `
+                        <p class="recovery-disclaimer">
+                            ${escapeHTML(advice.disclaimer)}
+                        </p>
+                    `
+                    : ""
+            }
+
+        </section>
+    `;
+}
+
+// --------------------------------------------------
+// GRAD-CAM IMAGE SOURCE
+// --------------------------------------------------
+
+function getGradcamImageSource(value) {
+
+    if (typeof value !== "string" || !value.trim()) {
+        return null;
+    }
+
+    const imageValue = value.trim();
+
+    // Support an existing data URL.
+    if (imageValue.startsWith("data:image/")) {
+        return imageValue;
+    }
+
+    // Backend currently returns Base64 PNG strings.
+    return `data:image/png;base64,${imageValue}`;
+}
+
+// --------------------------------------------------
+// EXPLAINABLE AI - GRAD-CAM
+// --------------------------------------------------
+
+function renderGradCAM(gradcam) {
+
+    if (!gradcam || gradcam.available !== true) {
+
+        return `
+            <section class="gradcam-panel">
+                <div class="gradcam-heading">
+                    <span class="recovery-eyebrow">EXPLAINABLE ARTIFICIAL INTELLIGENCE</span>
+                    <h2>AI Visual Explanation</h2>
+                </div>
+
+                <p class="recovery-empty">
+                    Grad-CAM visualization is currently unavailable.
+                    ${escapeHTML(gradcam?.error || "Please try another image.")}
+                </p>
+            </section>
+        `;
+    }
+
+    const heatmap = getGradcamImageSource(gradcam.heatmap);
+    const overlay = getGradcamImageSource(gradcam.overlay);
+
+    if (!heatmap || !overlay) {
+        return `
+            <section class="gradcam-panel">
+                <h2>AI Visual Explanation</h2>
+                <p class="recovery-empty">
+                    Grad-CAM data was returned, but its image data is missing.
+                </p>
+            </section>
+        `;
+    }
+
+    return `
+        <section class="gradcam-panel">
+
+            <div class="gradcam-heading">
+                <span class="recovery-eyebrow">
+                    EXPLAINABLE ARTIFICIAL INTELLIGENCE
+                </span>
+
+                <h2>Understand Why AI Made This Prediction</h2>
+
+                <p>
+                    Grad-CAM highlights image regions that influenced
+                    the model's selected classification.
+                </p>
+            </div>
+
+            <div class="gradcam-grid">
+
+                <article class="gradcam-card">
+                    <h3>AI Attention Heatmap</h3>
+
+                    <img
+                        src="${escapeHTML(heatmap)}"
+                        alt="Grad-CAM attention heatmap"
+                        loading="lazy"
+                    >
+
+                    <p>
+                        Colour intensity represents the relative
+                        attention of the model.
+                    </p>
+                </article>
+
+                <article class="gradcam-card">
+                    <h3>Leaf Attention Overlay</h3>
+
+                    <img
+                        src="${escapeHTML(overlay)}"
+                        alt="Grad-CAM heatmap overlaid on the leaf image"
+                        loading="lazy"
+                    >
+
+                    <p>
+                        The heatmap is superimposed on the original
+                        leaf photograph for visual interpretation.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="gradcam-information">
+                <strong>Visualization Details</strong>
+
+                <div>
+                    <span>Method</span>
+                    <b>${escapeHTML(gradcam.method || "Grad-CAM")}</b>
+                </div>
+
+                <div>
+                    <span>Target layer</span>
+                    <b>${escapeHTML(gradcam.target_layer || "Not available")}</b>
+                </div>
+
+                <p>
+                    Important: Highlighted regions indicate areas
+                    influencing the AI prediction. They do not
+                    independently confirm infected tissue or disease severity.
+                </p>
+            </div>
+
+        </section>
+    `;
+}
+
+// --------------------------------------------------
+// DISPLAY PREDICTION RESULTS
+// --------------------------------------------------
+
 function displayResults(data) {
 
     const predictions = Array.isArray(data.top_predictions)
@@ -97,7 +407,6 @@ function displayResults(data) {
 
     const bestPrediction = predictions[0] || {};
 
-    // Support common response field names from the API.
     const diseaseName =
         data.predicted_disease ||
         data.disease_name ||
@@ -116,9 +425,10 @@ function displayResults(data) {
 
     const modelName = data.model_name || "MobileNetV2";
 
-    const dimensions = data.original_width && data.original_height
-        ? `${data.original_width} × ${data.original_height}`
-        : "Not available";
+    const dimensions =
+        data.original_width && data.original_height
+            ? `${data.original_width} × ${data.original_height}`
+            : "Not available";
 
     let predictionsHTML = "";
 
@@ -131,93 +441,119 @@ function displayResults(data) {
                 item.class_name ||
                 "Unknown";
 
-            const score = formatConfidence(item.confidence);
-
             return `
-                <div style="
-                    display:flex;
-                    justify-content:space-between;
-                    align-items:center;
-                    gap:12px;
-                    padding:12px;
-                    margin-top:8px;
-                    background:#f1f8f2;
-                    border-radius:8px;
-                ">
+                <div class="prediction-row">
                     <span>
                         ${index + 1}. ${escapeHTML(name)}
                     </span>
 
-                    <strong>${escapeHTML(score)}</strong>
+                    <strong>
+                        ${escapeHTML(formatConfidence(item.confidence))}
+                    </strong>
                 </div>
             `;
         }).join("");
+
     } else {
         predictionsHTML = "<p>Top predictions are not available.</p>";
     }
 
+    const gradcamHTML = renderGradCAM(data.gradcam);
+    const recoveryHTML = renderRecoveryAdvisor(data.recovery_advice);
+
     result.innerHTML = `
-        <div style="
-            margin-top:24px;
-            padding:22px;
-            background:#ffffff;
-            border:1px solid #dcebdd;
-            border-radius:14px;
-            color:#20352a;
-        ">
 
-            <h2 style="color:#218447; margin-top:0;">
-                AI Analysis Successful!
-            </h2>
+        <div class="analysis-result-card">
 
-            <p>
-                <strong>Predicted Disease:</strong>
-                ${escapeHTML(diseaseName)}
-            </p>
+            <div class="result-success-heading">
+                <span class="success-indicator">✓</span>
 
-            <p>
-                <strong>Confidence:</strong>
-                ${escapeHTML(formatConfidence(confidence))}
-            </p>
+                <div>
+                    <span class="result-eyebrow">ANALYSIS COMPLETE</span>
+                    <h2>AI Analysis Successful!</h2>
+                </div>
+            </div>
 
-            <p>
-                <strong>Selected Crop:</strong>
-                ${escapeHTML(selectedCrop)}
-            </p>
+            <div class="result-primary">
 
-            <p>
-                <strong>AI Model:</strong>
-                ${escapeHTML(modelName)}
-            </p>
+                <span class="result-section-label">
+                    PREDICTED CONDITION
+                </span>
 
-            <p>
-                <strong>Original Image Size:</strong>
-                ${escapeHTML(dimensions)}
-            </p>
+                <h3>${escapeHTML(diseaseName)}</h3>
 
-            <h3 style="margin-top:22px;">
-                Top 3 Predictions
-            </h3>
+                <div class="confidence-display">
+                    <span>Model confidence</span>
+                    <strong>
+                        ${escapeHTML(formatConfidence(confidence))}
+                    </strong>
+                </div>
 
-            ${predictionsHTML}
+            </div>
 
-            <p style="
-                margin-top:18px;
-                font-size:13px;
-                color:#64746a;
-            ">
-                Note: AI predictions are decision-support information.
-                Confirm the result with a qualified agricultural expert
-                before taking crop treatment decisions.
+            <div class="result-details">
+
+                <div>
+                    <span>Selected Crop</span>
+                    <strong>${escapeHTML(formatLabel(selectedCrop))}</strong>
+                </div>
+
+                <div>
+                    <span>AI Model</span>
+                    <strong>${escapeHTML(modelName)}</strong>
+                </div>
+
+                <div>
+                    <span>Original Image</span>
+                    <strong>${escapeHTML(dimensions)}</strong>
+                </div>
+
+            </div>
+
+            <div class="top-predictions">
+                <h3>Top 3 Predictions</h3>
+                ${predictionsHTML}
+            </div>
+
+            <p class="prediction-disclaimer">
+                AI predictions are decision-support information.
+                Confirm the result with a qualified agricultural
+                expert before taking crop treatment decisions.
             </p>
 
         </div>
+
+        ${gradcamHTML}
+
+        ${recoveryHTML}
+
     `;
 
     result.style.display = "block";
 }
 
-// Send image to FastAPI and receive AI prediction.
+// --------------------------------------------------
+// API ERROR MESSAGE
+// --------------------------------------------------
+
+function getAPIErrorMessage(data) {
+
+    if (typeof data.detail === "string") {
+        return data.detail;
+    }
+
+    if (data.detail && typeof data.detail === "object") {
+        return data.detail.message ||
+            JSON.stringify(data.detail);
+    }
+
+    return data.message || "Unknown API error";
+}
+
+// --------------------------------------------------
+// ANALYSE LEAF
+// --------------------------------------------------
+
 analyzeBtn.addEventListener("click", async () => {
 
     if (!selectedFile) {
@@ -234,7 +570,17 @@ analyzeBtn.addEventListener("click", async () => {
     analyzeBtn.textContent = "Analysing Leaf...";
 
     result.style.display = "block";
-    result.textContent = "Please wait. MobileNetV2 is analysing your leaf image...";
+
+    result.innerHTML = `
+        <div class="analysis-loading">
+            <div class="loading-spinner"></div>
+            <h3>Analysing your leaf...</h3>
+            <p>
+                MobileNetV2 is processing your image and generating
+                its visual explanation and recovery guidance.
+            </p>
+        </div>
+    `;
 
     try {
 
@@ -243,51 +589,34 @@ analyzeBtn.addEventListener("click", async () => {
             body: formData
         });
 
-        
-const responseText = await response.text();
+        const responseText = await response.text();
 
-let data;
+        let data;
 
-try {
-    data = JSON.parse(responseText);
-} catch {
-    data = { detail: responseText };
-}
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            data = { detail: responseText };
+        }
 
-if (!response.ok) {
+        if (!response.ok) {
+            throw new Error(getAPIErrorMessage(data));
+        }
 
-    let errorMessage = "Unknown API error";
-
-    if (typeof data.detail === "string") {
-        errorMessage = data.detail;
-
-    } else if (data.detail) {
-        errorMessage = JSON.stringify(data.detail, null, 2);
-    }
-
-    throw new Error(
-        `HTTP ${response.status}: ${errorMessage}`
-    );
-}
-
-displayResults(data);
-
+        displayResults(data);
 
     } catch (error) {
 
         result.style.display = "block";
 
         result.innerHTML = `
-            <div style="
-                padding:18px;
-                background:#fff0f0;
-                border:1px solid #f0caca;
-                border-radius:10px;
-                color:#a52a2a;
-            ">
+            <div class="analysis-error">
                 <h3>Analysis Failed</h3>
                 <p>${escapeHTML(error.message)}</p>
-                <p>Please check your image and try again.</p>
+                <p>
+                    Please check your image and crop selection,
+                    then try again.
+                </p>
             </div>
         `;
 

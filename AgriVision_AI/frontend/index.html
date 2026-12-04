@@ -4,83 +4,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgriVision AI | Home</title>
+    <meta name="theme-color" content="#f7faf7">
+    <meta name="description" content="AgriVision AI - Intelligent plant disease analysis and crop health platform.">
+    <title>AgriVision AI | Plant Intelligence</title>
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
-
 <body>
 
-<header class="navbar">
-    <a href="/" class="logo">🌿 AgriVision AI</a>
-
-    <nav>
-        <a href="/">Home</a>
-        <a href="/analysis">Leaf Analysis</a>
-    </nav>
-</header>
-
-<section class="hero">
-
-    <div class="hero-content">
-
-        <span class="tag">SMART AGRICULTURE • AI TECHNOLOGY</span>
-
-        <h1>
-            Protect Your Crops With
-            <span>Artificial Intelligence</span>
-        </h1>
-
-        <p>
-            Identify possible plant diseases through AI-powered
-            leaf image analysis. Understand crop health and
-            discover ways to improve plant growth.
-        </p>
-
-        <a href="/analysis" class="primary-btn">
-            Start Leaf Analysis →
+<div class="app-shell">
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <span class="brand-mark">A</span>
+            <span>AgriVision<span class="brand-light"> AI</span></span>
         </a>
 
-    </div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="side-nav">
+            <a class="nav-link active" href="/">
+                <span class="nav-icon">◈</span> Overview
+            </a>
+            <a class="nav-link" href="/analysis">
+                <span class="nav-icon">⌕</span> Leaf Analysis
+            </a>
+            <a class="nav-link disabled-link" href="#coming">
+                <span class="nav-icon">◉</span> Plant History
+                <small>SOON</small>
+            </a>
+            <a class="nav-link disabled-link" href="#coming">
+                <span class="nav-icon">✧</span> Model Lab
+                <small>SOON</small>
+            </a>
+        </nav>
 
-    <div class="hero-visual">
-        <div class="leaf-icon">🌱</div>
-        <h3>Intelligent Crop Monitoring</h3>
-        <p>Upload. Analyse. Improve.</p>
-    </div>
+        <div class="nav-label tools-label">INTELLIGENCE</div>
+        <nav class="side-nav">
+            <a class="nav-link disabled-link" href="#coming">
+                <span class="nav-icon">⌁</span> Recovery Advisor
+                <small>SOON</small>
+            </a>
+            <a class="nav-link disabled-link" href="#coming">
+                <span class="nav-icon">▦</span> Reports
+                <small>SOON</small>
+            </a>
+        </nav>
 
-</section>
-
-<section class="features">
-
-    <h2>What AgriVision AI Offers</h2>
-
-    <div class="feature-grid">
-
-        <div class="feature-card">
-            <div class="feature-icon">🔬</div>
-            <h3>Disease Detection</h3>
-            <p>Identify possible diseases from leaf images.</p>
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>AI system</strong>
+                    <span id="sidebarModelStatus">Checking status...</span>
+                </div>
+            </div>
+            <p>AgriVision AI · Version 2.0</p>
         </div>
+    </aside>
 
-        <div class="feature-card">
-            <div class="feature-icon">💚</div>
-            <h3>Leaf Health Score</h3>
-            <p>Understand the estimated health condition of your leaf.</p>
-        </div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace / Overview</span>
+                <h2>Plant Intelligence Dashboard</h2>
+            </div>
+            <div class="topbar-right">
+                <span class="system-pill">
+                    <span class="status-dot"></span>
+                    <span id="systemStatus">Checking system</span>
+                </span>
+                <div class="avatar">AV</div>
+            </div>
+        </header>
 
-        <div class="feature-card">
-            <div class="feature-icon">🌿</div>
-            <h3>Smart Recommendations</h3>
-            <p>Discover treatment and prevention suggestions.</p>
-        </div>
+        <section class="welcome-section">
+            <div class="welcome-copy">
+                <span class="eyebrow">SMART AGRICULTURE · POWERED BY AI</span>
+                <h1>Grow smarter.<br><span>Protect what matters.</span></h1>
+                <p>
+                    Understand plant health through intelligent image analysis.
+                    Detect possible diseases and make more informed crop-care decisions.
+                </p>
+                <a class="primary-button" href="/analysis">
+                    Start plant analysis <span>→</span>
+                </a>
+                <div class="trust-line">
+                    <span>✳</span> Powered by your trained MobileNetV2 model
+                </div>
+            </div>
 
-    </div>
+            <div class="hero-art">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="art-center">
+                    <svg viewBox="0 0 220 220" role="img" aria-label="Stylized plant illustration">
+                        <path d="M109 190 C112 151 109 113 113 53" fill="none" stroke="#34794d" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M111 135 C77 132 57 111 53 79 C83 76 109 94 111 135Z" fill="#74ae7c"/>
+                        <path d="M112 105 C116 73 140 51 173 48 C176 79 153 103 112 105Z" fill="#2d8250"/>
+                        <path d="M112 162 C143 159 163 142 168 115 C138 111 117 130 112 162Z" fill="#9acb8c"/>
+                        <path d="M110 135 L68 88 M113 105 L159 57 M112 162 L151 123" fill="none" stroke="#d9f0d6" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M78 190 Q111 174 146 190" fill="none" stroke="#a5c79e" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="floating-card scan-card">
+                    <span class="mini-icon">✳</span>
+                    <div><strong>AI-powered</strong><small>Leaf intelligence</small></div>
+                </div>
+                <div class="floating-card model-card">
+                    <span class="live-dot"></span>
+                    <div><strong>MobileNetV2</strong><small>Model integrated</small></div>
+                </div>
+                <span class="art-caption">INTELLIGENCE FOR HEALTHIER CROPS</span>
+            </div>
+        </section>
 
-</section>
+        <section class="section-block">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">YOUR WORKSPACE</span>
+                    <h2>Explore your tools</h2>
+                </div>
+                <span class="section-note">More intelligence coming soon</span>
+            </div>
 
-<footer>
-    <p>© 2026 AgriVision AI | Intelligent Agriculture System</p>
-</footer>
+            <div class="tool-grid">
+                <a href="/analysis" class="tool-card featured-tool">
+                    <div class="tool-icon green-icon">⌕</div>
+                    <span class="tool-tag available">AVAILABLE NOW</span>
+                    <h3>AI Leaf Analysis</h3>
+                    <p>Upload a leaf photograph and receive a disease prediction with confidence scores.</p>
+                    <span class="card-action">Start analysis <b>→</b></span>
+                </a>
+
+                <div class="tool-card">
+                    <div class="tool-icon lavender-icon">✧</div>
+                    <span class="tool-tag coming-tag">COMING NEXT</span>
+                    <h3>Explainable AI</h3>
+                    <p>Visualize which leaf regions influence the model's prediction using Grad-CAM.</p>
+                    <span class="card-action muted-action">Planned feature</span>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon peach-icon">❋</div>
+                    <span class="tool-tag coming-tag">COMING NEXT</span>
+                    <h3>Recovery Advisor</h3>
+                    <p>Explore curated disease-care, prevention and crop-management guidance.</p>
+                    <span class="card-action muted-action">Planned feature</span>
+                </div>
+
+                <div class="tool-card">
+                    <div class="tool-icon blue-icon">▥</div>
+                    <span class="tool-tag coming-tag">COMING NEXT</span>
+                    <h3>Plant Health History</h3>
+                    <p>Track previous analyses and compare changes in plant condition over time.</p>
+                    <span class="card-action muted-action">Planned feature</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="bottom-grid">
+            <div class="info-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">AI ENGINE</span>
+                        <h3>Model information</h3>
+                    </div>
+                    <span class="engine-symbol">✳</span>
+                </div>
+                <div class="model-row">
+                    <div class="model-badge">M</div>
+                    <div class="model-details">
+                        <strong>MobileNetV2</strong>
+                        <span>Trained plant disease classifier</span>
+                    </div>
+                    <span class="model-state" id="modelState">Checking</span>
+                </div>
+                <div class="model-meta">
+                    <div><span>Supported crops</span><strong>3</strong></div>
+                    <div><span>Known classes</span><strong>15</strong></div>
+                    <div><span>Input size</span><strong>224 × 224</strong></div>
+                </div>
+                <p class="panel-footnote">Supported crops: Tomato, Potato and Pepper.</p>
+            </div>
+
+            <div class="info-panel guide-panel">
+                <span class="eyebrow">GETTING STARTED</span>
+                <h3>Three simple steps</h3>
+                <div class="guide-step"><span>01</span><div><strong>Choose your crop</strong><p>Select the matching crop category.</p></div></div>
+                <div class="guide-step"><span>02</span><div><strong>Upload a leaf image</strong><p>Use a clear, well-lit photograph.</p></div></div>
+                <div class="guide-step"><span>03</span><div><strong>Review AI analysis</strong><p>Check the prediction and top results.</p></div></div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 AgriVision AI · Intelligent Agriculture</span>
+            <span>Built for smarter crop care</span>
+        </footer>
+    </main>
+</div>
 
 <script src="/static/js/main.js"></script>
 </body>

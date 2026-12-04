@@ -1,6 +1,9 @@
 
 from pathlib import Path
 from functools import lru_cache
+from xml.parsers.expat import model
+from backend.services.recovery_advisor import get_recovery_advice
+from backend.services.gradcam import generate_gradcam
 import json
 
 import cv2
@@ -218,6 +221,8 @@ async def upload_leaf(
         image,
         cv2.COLOR_BGR2RGB
     )
+    # Preserve original RGB image for Grad-CAM visualization
+    original_rgb = image.copy()
 
     # Resize image to 224x224
     image = cv2.resize(
@@ -308,7 +313,7 @@ async def upload_leaf(
             }
         )
 
-    # --------------------------------------------------
+        # --------------------------------------------------
     # GET TOP 3 PREDICTIONS
     # --------------------------------------------------
 
@@ -342,6 +347,27 @@ async def upload_leaf(
             )
 
         })
+
+    # --------------------------------------------------
+    # RECOVERY ADVISOR
+    # --------------------------------------------------
+
+    try:
+        recovery_advice = get_recovery_advice(
+            predicted_class
+        )
+        # Generate Grad-CAM visualization
+        gradcam_result = generate_gradcam(
+            model=model,
+            preprocessed_image=image,
+            original_rgb=original_rgb,
+            class_index=predicted_index
+        )
+    except Exception as error:
+        recovery_advice = {
+            "available": False,
+            "message": "Recovery recommendations are temporarily unavailable."
+        }
 
     # --------------------------------------------------
     # FINAL API RESPONSE
@@ -380,6 +406,10 @@ async def upload_leaf(
 
         "model_name": "MobileNetV2",
 
-        "top_predictions": top_predictions
+        "top_predictions": top_predictions,
+
+        "recovery_advice": recovery_advice,
+
+        "gradcam": gradcam_result,
 
     }

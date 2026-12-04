@@ -1,94 +1,207 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leaf Analysis | AgriVision AI</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>Leaf Intelligence | AgriVision AI</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
 </head>
-
 <body>
 
-<header class="navbar">
-    <a href="/" class="logo">🌿 AgriVision AI</a>
+<div class="app-shell">
 
-    <nav>
-        <a href="/">Home</a>
-        <a href="/analysis">Leaf Analysis</a>
-    </nav>
-</header>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <span class="brand-mark">A</span>
+            <span class="brand-light">AgriVision AI</span>
+        </a>
 
-<main class="analysis-container">
+        <p class="nav-label">WORKSPACE</p>
 
-    <h1>Analyse Your Plant Leaf</h1>
+        <nav class="side-nav">
+            <a href="/" class="nav-link">
+                <span class="nav-icon">◇</span> Overview
+            </a>
+            <a href="/analysis" class="nav-link active">
+                <span class="nav-icon">⌕</span> Leaf Analysis
+            </a>
+            <a href="#" class="nav-link disabled-link">
+                <span class="nav-icon">◉</span> Plant History
+                <small>SOON</small>
+            </a>
+            <a href="#" class="nav-link disabled-link">
+                <span class="nav-icon">✧</span> Model Lab
+                <small>SOON</small>
+            </a>
+        </nav>
 
-    <p class="subtitle">
-        Upload a clear photograph of your plant leaf to begin AI-powered disease detection.
-    </p>
+        <p class="nav-label tools-label">INTELLIGENCE</p>
 
-    <div class="upload-card">
+        <nav class="side-nav">
+            <a href="#" class="nav-link disabled-link">
+                <span class="nav-icon">⌁</span> Recovery Advisor
+                <small>SOON</small>
+            </a>
+            <a href="#" class="nav-link disabled-link">
+                <span class="nav-icon">▤</span> Reports
+                <small>SOON</small>
+            </a>
+        </nav>
 
-        <label for="crop">Select Crop</label>
-
-        <select id="crop">
-            <option value="tomato">Tomato</option>
-            <option value="potato">Potato</option>
-            <option value="pepper">Pepper / Bell Pepper</option>
-            <option value="other">Other</option>
-        </select>
-
-        <div class="upload-area">
-
-            <input
-                type="file"
-                id="leafImage"
-                accept="image/png,image/jpeg,image/webp"
-                hidden
-            >
-
-            <div class="upload-icon">📷</div>
-
-            <h3>Upload Leaf Photograph</h3>
-
-            <p>JPG, PNG or WEBP (Maximum 10 MB)</p>
-
-            <button
-                class="primary-btn"
-                type="button"
-                id="chooseImageBtn"
-            >
-                Choose Image
-            </button>
-
-            <img
-                id="preview"
-                alt="Uploaded leaf preview"
-                style="display:none; max-width:100%; max-height:300px; margin:20px auto; border-radius:12px;"
-            >
-
-            <p id="fileName" aria-live="polite"></p>
-
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>AI system</strong>
+                    <span>Ready for analysis</span>
+                </div>
+            </div>
+            <p>AgriVision AI · Version 2.0</p>
         </div>
+    </aside>
 
-        <button id="analyzeBtn" class="primary-btn full-btn" type="button">
-            Analyse Leaf
-        </button>
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
 
-        <div
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">WORKSPACE / LEAF INTELLIGENCE</p>
+                <h2>Leaf Analysis</h2>
+            </div>
+            <div class="system-pill">
+                <span class="live-dot"></span>
+                AI Engine Online
+            </div>
+        </header>
+
+        <section class="analysis-welcome">
+            <div>
+                <p class="eyebrow">PLANT HEALTH INTELLIGENCE</p>
+                <h1>Understand your plant.<br>
+                    <span>Protect its future.</span>
+                </h1>
+                <p>
+                    Upload a clear leaf photograph and let our trained
+                    MobileNetV2 model analyse possible crop diseases.
+                </p>
+            </div>
+            <div class="analysis-symbol">🌿</div>
+        </section>
+
+        <section class="analysis-workspace">
+
+            <div class="upload-panel">
+                <div class="panel-title">
+                    <div>
+                        <p class="eyebrow">01 — IMAGE INPUT</p>
+                        <h2>Upload leaf image</h2>
+                    </div>
+                    <span class="step-badge">STEP 01</span>
+                </div>
+
+                <label for="crop">Select your crop</label>
+                <select id="crop">
+                    <option value="tomato">Tomato</option>
+                    <option value="potato">Potato</option>
+                    <option value="pepper">Pepper / Bell Pepper</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <div class="upload-dropzone" id="uploadDropzone">
+                    <input
+                        type="file"
+                        id="leafImage"
+                        accept="image/png,image/jpeg,image/webp"
+                        hidden
+                    >
+
+                    <div class="upload-icon">↑</div>
+                    <h3>Drop your leaf image here</h3>
+                    <p>Or choose a photograph from your device</p>
+
+                    <button
+                        class="primary-button upload-select-button"
+                        type="button"
+                        id="chooseImageBtn"
+                    >
+                        Choose Image <span>＋</span>
+                    </button>
+
+                    <img id="preview" alt="Uploaded leaf preview">
+
+                    <p id="fileName" class="selected-file" aria-live="polite"></p>
+                </div>
+
+                <div class="upload-info">
+                    <span>✓ JPG, PNG, WEBP</span>
+                    <span>✓ Maximum 10 MB</span>
+                    <span>✓ 224 × 224 AI processing</span>
+                </div>
+
+                <button
+                    id="analyzeBtn"
+                    class="primary-button analyze-action"
+                    type="button"
+                >
+                    Analyse Leaf <span>→</span>
+                </button>
+            </div>
+
+            <aside class="insight-panel">
+                <p class="eyebrow">MODEL INFORMATION</p>
+                <h3>Your AI engine</h3>
+
+                <div class="model-highlight">
+                    <div class="model-symbol">✧</div>
+                    <div>
+                        <strong>MobileNetV2</strong>
+                        <span>Trained deep learning model</span>
+                    </div>
+                    <span class="live-dot"></span>
+                </div>
+
+                <div class="insight-divider"></div>
+
+                <div class="insight-stat">
+                    <span>Supported crops</span>
+                    <strong>3</strong>
+                </div>
+                <div class="insight-stat">
+                    <span>Classification classes</span>
+                    <strong>15</strong>
+                </div>
+                <div class="insight-stat">
+                    <span>Input resolution</span>
+                    <strong>224 × 224</strong>
+                </div>
+
+                <div class="insight-note">
+                    <strong>For better results</strong>
+                    <p>Use a clear, well-lit photograph with the leaf in focus and minimal background clutter.</p>
+                </div>
+            </aside>
+
+        </section>
+
+        <!-- EXISTING API RESULTS -->
+        <section
             id="result"
             class="result-box"
             role="status"
             aria-live="polite"
             style="display:none;"
-        ></div>
+        ></section>
 
-    </div>
+        <footer class="footer">
+            <span>AgriVision AI · Intelligent Agriculture</span>
+            <span>AI-assisted crop disease analysis</span>
+        </footer>
 
-</main>
+    </main>
+</div>
 
 <script src="/static/js/analysis.js"></script>
-
 </body>
 </html>
